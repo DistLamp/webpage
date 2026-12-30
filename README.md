@@ -10,6 +10,8 @@ En ligne : https://distlampweb.netlify.app/
 Page web ── écrit lampe = true / false ──> Firebase Realtime Database ──> App Android ──> Lampe
 ```
 
+Il faut se connecter avec un e-mail et un mot de passe pour voir et commander la lampe. La session est conservée par le navigateur jusqu'à la déconnexion.
+
 La page affiche aussi en temps réel la valeur de `lampe` enregistrée dans Firebase. Pour l'instant, le téléphone ne réagit que si l'application est ouverte à l'écran.
 
 ## Lancer en local
@@ -32,13 +34,22 @@ Prérequis : Node.js et un projet Firebase avec une Realtime Database et une app
 
 Ouvrir `index.html` directement ne fonctionne pas : la page a besoin du fichier `config.js` généré et d'un serveur web.
 
+## Compte de connexion
+
+La page ne permet pas de créer un compte. Dans la console Firebase, rubrique **Authentication** :
+
+1. Activer le mode de connexion **Adresse e-mail/Mot de passe**.
+2. Créer le compte dans l'onglet **Utilisateurs**.
+
+Ne jamais écrire l'e-mail, le mot de passe ou l'UID du compte dans ce dépôt.
+
 ## Fichiers
 
 | Fichier | Rôle |
 |---|---|
 | `index.html` | Structure de la page |
 | `style.css` | Styles |
-| `app.js` | Connexion à Firebase et interrupteur |
+| `app.js` | Connexion au compte, lecture et écriture dans Firebase |
 | `build.mjs` | Génère `dist/`, dont `config.js` à partir des variables |
 | `netlify.toml` | Configuration du build Netlify |
 | `.env.example` | Modèle du fichier `.env` |
@@ -56,4 +67,4 @@ Sans dépôt relié, générer `dist/` en local et déposer ce dossier sur Netli
 
 La configuration Firebase est absente du dépôt, mais reste visible dans le navigateur : c'est normal pour une application Web Firebase. La protection repose sur les **règles de la Realtime Database**.
 
-En mode test, toute personne qui connaît l'adresse de la base peut commander la lampe. Avant de partager la page, il faut ajouter une authentification et restreindre les règles.
+Le formulaire de connexion ne protège pas la base à lui seul : en mode test, toute personne qui connaît son adresse peut commander la lampe. Quand la page et l'application Android gèrent toutes deux la connexion, il faut publier des règles qui réservent le nœud `lampe` à l'UID du compte.

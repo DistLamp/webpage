@@ -8,8 +8,23 @@
 </head>
 <body>
   <h1>🔦 Télécommande</h1>
-  <p id="etat">Connexion…</p>
-  <input type="checkbox" role="switch" id="interrupteur" aria-label="Lampe" disabled>
+  <p id="chargement">Chargement…</p>
+
+  <form id="connexion" hidden>
+    <label for="email">E-mail</label>
+    <input type="email" id="email" autocomplete="username" required>
+    <label for="motdepasse">Mot de passe</label>
+    <input type="password" id="motdepasse" autocomplete="current-password" required>
+    <button type="submit" id="seconnecter">Se connecter</button>
+  </form>
+
+  <section id="commande" hidden>
+    <p id="etat">Connexion…</p>
+    <input type="checkbox" role="switch" id="interrupteur" aria-label="Lampe" disabled>
+    <button type="button" id="deconnexion">Se déconnecter</button>
+  </section>
+
+  <p id="erreur" role="alert"></p>
 
   <script type="module" src="app.js"></script>
 </body>
