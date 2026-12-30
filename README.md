@@ -1,72 +1,72 @@
-# DistLamp remote
+# Télécommande DistLamp
 
-Web page that remotely turns on and off the flashlight of an Android phone running the DistLamp app.
+Page web qui allume et éteint à distance la lampe torche d'un téléphone Android équipé de l'application DistLamp.
 
-Live: https://distlampweb.netlify.app/
+En ligne : https://distlampweb.netlify.app/
 
-## How it works
+## Fonctionnement
 
 ```
-Web page ── writes lamp = true / false ──> Firebase Realtime Database ──> Android app ──> Flashlight
+Page web ── écrit lamp = true / false ──> Firebase Realtime Database ──> App Android ──> Lampe torche
 ```
 
-You must sign in with an email and password to see and control the lamp. The browser keeps the session until you sign out.
+Il faut se connecter avec un e-mail et un mot de passe pour voir et commander la lampe. Le navigateur conserve la session jusqu'à la déconnexion.
 
-The page also shows the `lamp` value stored in Firebase in real time.
+La page affiche aussi en temps réel la valeur de `lamp` enregistrée dans Firebase.
 
-## Run locally
+## Lancer en local
 
-Requirements: Node.js and a Firebase project with a Realtime Database, Authentication and a Web app.
+Prérequis : Node.js et un projet Firebase avec une Realtime Database, Authentication et une application Web.
 
-1. Copy the configuration template:
+1. Copier le modèle de configuration :
 
    ```sh
    cp .env.example .env
    ```
 
-2. Fill in `.env` with the values from `firebaseConfig` (Firebase console > Project settings > Your apps).
+2. Remplir `.env` avec les valeurs de `firebaseConfig` (console Firebase > Paramètres du projet > Vos applications).
 
-3. Build the site and serve it:
+3. Générer le site et le servir :
 
    ```sh
    node build.mjs && npx serve dist
    ```
 
-Opening `index.html` directly does not work: the page needs the generated `config.js` file and a web server.
+Ouvrir `index.html` directement ne fonctionne pas : la page a besoin du fichier `config.js` généré et d'un serveur web.
 
-## Sign-in account
+## Compte de connexion
 
-The page does not allow creating an account. In the Firebase console, under **Authentication**:
+La page ne permet pas de créer un compte. Dans la console Firebase, rubrique **Authentication** :
 
-1. Enable the **Email/Password** sign-in method.
-2. Create the account in the **Users** tab.
+1. Activer le mode de connexion **Adresse e-mail/Mot de passe**.
+2. Créer le compte dans l'onglet **Utilisateurs**.
 
-Never write the account's email, password or UID in this repository.
+Ne jamais écrire l'e-mail, le mot de passe ou l'UID du compte dans ce dépôt.
 
-## Files
+## Fichiers
 
-| File | Purpose |
+| Fichier | Rôle |
 |---|---|
-| `index.html` | Page structure |
+| `index.html` | Structure de la page |
 | `style.css` | Styles |
-| `script.js` | Sign-in, reading from and writing to Firebase |
-| `logo.svg` | Logo shown at the top of the page |
-| `favicon.ico` | Browser tab icon (16, 32 and 48 px) |
-| `build.mjs` | Generates `dist/`, including `config.js` from the variables |
-| `netlify.toml` | Netlify build configuration |
-| `.env.example` | Template for the `.env` file |
+| `script.js` | Connexion au compte, lecture et écriture dans Firebase |
+| `logo.svg` | Logo affiché en haut de la page |
+| `favicon.ico` | Icône de l'onglet (16, 32 et 48 px) |
+| `build.mjs` | Génère `dist/`, dont `config.js` à partir des variables |
+| `netlify.toml` | Configuration du build Netlify |
+| `.env.example` | Modèle du fichier `.env` |
 
-`.env` and `dist/` are not versioned. Any new site file must be added to the list of copied files in `build.mjs`.
+`.env` et `dist/` ne sont pas versionnés. Tout nouveau fichier du site doit être ajouté à la liste des fichiers copiés dans `build.mjs`.
 
-## Deploying to Netlify
+## Déploiement sur Netlify
 
-1. Add the variables from `.env` under **Project configuration > Environment variables**.
-2. Link the site to the GitHub repository: Netlify runs `node build.mjs` and publishes `dist/`.
+1. Ajouter les variables du `.env` dans **Project configuration > Environment variables**.
+2. Relier le site au dépôt GitHub : Netlify lance `node build.mjs` et publie `dist/`.
 
-Without a linked repository, generate `dist/` locally and upload that folder to Netlify.
+Sans dépôt relié, générer `dist/` en local et déposer ce dossier sur Netlify.
 
-## Security
+## Sécurité
 
-The Firebase configuration is not in the repository, but it remains visible in the browser: this is normal for a Firebase Web app. Protection relies on the **Realtime Database rules**.
+La configuration Firebase est absente du dépôt, mais reste visible dans le navigateur : c'est normal pour une application Web Firebase. La protection repose sur les **règles de la Realtime Database**.
 
-The sign-in form does not protect the database on its own: in test mode, anyone who knows its address can control the lamp. Publish rules that restrict the `lamp` node to authorized accounts; they are described in the Android app's README.
+Le formulaire de connexion ne protège pas la base à lui seul : en mode test, toute personne qui connaît son adresse peut commander la lampe. Il faut publier des règles qui réservent le nœud `lamp` aux comptes autorisés ; elles sont décrites dans le README de l'application Android.
