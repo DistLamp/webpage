@@ -1,4 +1,4 @@
-// Génère dist/ : index.html, style.css, script.js + config.js (config Firebase).
+// Génère dist/ : les fichiers du site + config.js (config Firebase).
 // Valeurs lues dans .env en local, dans les variables d'environnement sur Netlify.
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 
@@ -35,6 +35,7 @@ if (missing.length) {
 
 rmSync("dist", { recursive: true, force: true });
 mkdirSync("dist");
-for (const f of ["index.html", "style.css", "script.js"]) cpSync(f, `dist/${f}`);
+const files = ["index.html", "style.css", "script.js", "logo.svg", "favicon.ico"];
+for (const f of files) cpSync(f, `dist/${f}`);
 writeFileSync("dist/config.js", `export const firebaseConfig = ${JSON.stringify(config, null, 2)};\n`);
 console.log("dist/ generated");

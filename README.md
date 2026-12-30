@@ -50,6 +50,8 @@ Never write the account's email, password or UID in this repository.
 | `index.html` | Page structure |
 | `style.css` | Styles |
 | `script.js` | Sign-in, reading from and writing to Firebase |
+| `logo.svg` | Logo shown at the top of the page |
+| `favicon.ico` | Browser tab icon (16, 32 and 48 px) |
 | `build.mjs` | Generates `dist/`, including `config.js` from the variables |
 | `netlify.toml` | Netlify build configuration |
 | `.env.example` | Template for the `.env` file |
