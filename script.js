@@ -7,8 +7,10 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const lampRef = ref(getDatabase(app), "lamp");
 
-const $ = (id) => document.getElementById(id);
-const lampSwitch = $("lamp-switch");
+const byId = (id) => document.getElementById(id);
+const lampSwitch = byId("lamp-switch");
+
+byId("year").textContent = new Date().getFullYear();
 
 const BAD_CREDENTIALS = "E-mail ou mot de passe incorrect.";
 const MESSAGES = {
@@ -25,27 +27,27 @@ const MESSAGES = {
 function showError(e) {
   console.error(e);
   const denied = /permission.denied/i.test(`${e.code} ${e.message}`);
-  $("error").textContent = denied
+  byId("error").textContent = denied
     ? "Accès refusé : ce compte n'est pas autorisé à commander la lampe."
     : MESSAGES[e.code] ?? `Erreur : ${e.message}`;
 }
-const clearError = () => { $("error").textContent = ""; };
+const clearError = () => { byId("error").textContent = ""; };
 
-$("login").onsubmit = async (evt) => {
+byId("login").onsubmit = async (evt) => {
   evt.preventDefault();
   clearError();
-  $("sign-in").disabled = true;
+  byId("sign-in").disabled = true;
   try {
-    await signInWithEmailAndPassword(auth, $("email").value.trim(), $("password").value);
+    await signInWithEmailAndPassword(auth, byId("email").value.trim(), byId("password").value);
   } catch (e) {
     showError(e);
   } finally {
-    $("password").value = "";
-    $("sign-in").disabled = false;
+    byId("password").value = "";
+    byId("sign-in").disabled = false;
   }
 };
 
-$("sign-out").onclick = () => signOut(auth).catch(showError);
+byId("sign-out").onclick = () => signOut(auth).catch(showError);
 
 lampSwitch.onchange = () => {
   clearError();
@@ -60,11 +62,11 @@ onAuthStateChanged(auth, (user) => {
   stopListening = null;
   clearError();
 
-  $("loading").hidden = true;
-  $("login").hidden = Boolean(user);
-  $("controls").hidden = !user;
+  byId("loading").hidden = true;
+  byId("login").hidden = Boolean(user);
+  byId("controls").hidden = !user;
   lampSwitch.disabled = true; // jusqu'à la première valeur reçue
-  $("status").textContent = "Connexion…";
+  byId("status").textContent = "Connexion…";
   if (!user) return;
 
   // Affiche l'état actuel en temps réel
@@ -72,10 +74,10 @@ onAuthStateChanged(auth, (user) => {
     const isOn = snap.val() === true;
     lampSwitch.checked = isOn;
     lampSwitch.disabled = false;
-    $("status").textContent = isOn ? "État : allumée" : "État : éteinte";
+    byId("status").textContent = isOn ? "État : allumée" : "État : éteinte";
   }, (e) => {
     lampSwitch.disabled = true;
-    $("status").textContent = "État : inconnu";
+    byId("status").textContent = "État : inconnu";
     showError(e);
   });
 });

@@ -9,24 +9,34 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <h1><img src="logo.svg" width="692" height="204" alt="DistLamp, la lampe torche à distance"></h1>
-  <p id="loading">Chargement…</p>
+  <header>
+    <h1><img src="logo.svg" width="692" height="204" alt="DistLamp, la lampe torche à distance"></h1>
+  </header>
 
-  <form id="login" hidden>
-    <label for="email">E-mail</label>
-    <input type="email" id="email" autocomplete="username" required>
-    <label for="password">Mot de passe</label>
-    <input type="password" id="password" autocomplete="current-password" required>
-    <button type="submit" id="sign-in">Se connecter</button>
-  </form>
+  <main>
+    <p id="loading">Chargement…</p>
 
-  <section id="controls" hidden>
-    <p id="status">Connexion…</p>
-    <input type="checkbox" role="switch" id="lamp-switch" aria-label="Lampe" disabled>
-    <button type="button" id="sign-out">Se déconnecter</button>
-  </section>
+    <form id="login" hidden>
+      <label for="email">E-mail</label>
+      <input type="email" id="email" autocomplete="username" required>
+      <label for="password">Mot de passe</label>
+      <input type="password" id="password" autocomplete="current-password" required>
+      <button type="submit" id="sign-in">Se connecter</button>
+    </form>
 
-  <p id="error" role="alert"></p>
+    <section id="controls" hidden>
+      <p id="status">Connexion…</p>
+      <input type="checkbox" role="switch" id="lamp-switch" aria-label="Lampe" disabled>
+      <button type="button" id="sign-out">Se déconnecter</button>
+    </section>
+
+    <p id="error" role="alert"></p>
+  </main>
+
+  <footer>
+    <p>© <span id="year">20XX</span> DistLamp</p>
+    <p>Conçu et développé par <a href="https://www.pierre-marquet.fr/" target="_blank" rel="noopener">Pierre Marquet</a>, développeur web et designer</p>
+  </footer>
 
   <script type="module" src="script.js"></script>
 </body>
