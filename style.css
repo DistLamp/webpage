@@ -3,22 +3,22 @@ body { font-family: system-ui, sans-serif; display: flex; flex-direction: column
 
 [hidden] { display: none !important; }
 p { margin: 0; }
-#connexion, #commande { display: flex; flex-direction: column; gap: 12px; }
-#connexion { width: min(320px, calc(100vw - 32px)); }
-#connexion input { font: inherit; padding: 12px; border: 1px solid #757575; border-radius: 8px; }
-#commande { align-items: center; gap: 24px; }
-#erreur { min-height: 1.5em; padding: 0 16px; color: #b71c1c; text-align: center; }
+#login, #controls { display: flex; flex-direction: column; gap: 12px; }
+#login { width: min(320px, calc(100vw - 32px)); }
+#login input { font: inherit; padding: 12px; border: 1px solid #757575; border-radius: 8px; }
+#controls { align-items: center; gap: 24px; }
+#error { min-height: 1.5em; padding: 0 16px; color: #b71c1c; text-align: center; }
 
 button { font: inherit; padding: 12px 24px; border: none; border-radius: 8px; cursor: pointer; }
 button:disabled { opacity: .5; cursor: default; }
-#seconnecter { margin-top: 8px; background: #ffb300; color: #000; }
-#deconnexion { background: #e0e0e0; color: #000; }
+#sign-in { margin-top: 8px; background: #ffb300; color: #000; }
+#sign-out { background: #e0e0e0; color: #000; }
 
-#interrupteur { appearance: none; position: relative; width: 112px; height: 60px; margin: 0;
+#lamp-switch { appearance: none; position: relative; width: 112px; height: 60px; margin: 0;
                 border-radius: 30px; background: #757575; cursor: pointer; transition: background .2s; }
-#interrupteur::before { content: ""; position: absolute; top: 6px; left: 6px; width: 48px; height: 48px;
+#lamp-switch::before { content: ""; position: absolute; top: 6px; left: 6px; width: 48px; height: 48px;
                         border-radius: 50%; background: #fff; box-shadow: 0 1px 4px #0006; transition: transform .2s; }
-#interrupteur:checked { background: #ffb300; }
-#interrupteur:checked::before { transform: translateX(52px); }
-#interrupteur:focus-visible { outline: 3px solid #1976d2; outline-offset: 3px; }
-#interrupteur:disabled { opacity: .5; cursor: default; }
+#lamp-switch:checked { background: #ffb300; }
+#lamp-switch:checked::before { transform: translateX(52px); }
+#lamp-switch:focus-visible { outline: 3px solid #1976d2; outline-offset: 3px; }
+#lamp-switch:disabled { opacity: .5; cursor: default; }
