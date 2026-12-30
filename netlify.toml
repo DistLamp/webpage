@@ -5,3 +5,22 @@
 [build.environment]
   # La config Web Firebase est publique par nature : ce fichier la contient forcément.
   SECRETS_SCAN_OMIT_PATHS = "dist/config.js"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    # 'unsafe-inline' est nécessaire au badge que Netlify ajoute aux sites gratuits.
+    # firebasedatabase.app figure dans script-src pour le repli HTTP du SDK, sans WebSocket.
+    Content-Security-Policy = """\
+      default-src 'none'; \
+      script-src 'self' 'unsafe-inline' https://www.gstatic.com https://*.firebasedatabase.app; \
+      style-src 'self' 'unsafe-inline'; \
+      img-src 'self' data:; \
+      connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com \
+      https://*.firebasedatabase.app wss://*.firebasedatabase.app; \
+      form-action 'self'; base-uri 'none'; frame-ancestors 'none'"""
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    # L'origine doit rester envoyée : la restriction de la clé Web par site en dépend
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"

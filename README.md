@@ -70,7 +70,9 @@ Ouvrir `index.html` directement ne fonctionne pas : la page a besoin du fichier 
 
 ## Réglages Firebase
 
-Dans la console Firebase, rubrique **Authentication**, activer le mode de connexion **Adresse e-mail/Mot de passe**. Les autres réglages et les règles de la base sont décrits dans le README de l'application Android.
+Dans la console Firebase, rubrique **Authentication**, activer le mode de connexion **Adresse e-mail/Mot de passe**. Dans **Paramètres > Règles relatives aux mots de passe**, imposer 10 caractères minimum, avec majuscule, minuscule, chiffre et caractère spécial. La page affiche les mêmes règles (`PASSWORD_RULES` dans `script.js`), mais seul Firebase peut les garantir.
+
+Les autres réglages et les règles de la base sont décrits dans le README de l'application Android.
 
 Ne jamais écrire d'e-mail, de mot de passe ou d'UID dans ce dépôt.
 
@@ -84,7 +86,7 @@ Ne jamais écrire d'e-mail, de mot de passe ou d'UID dans ce dépôt.
 | `logo.svg` | Logo affiché en haut de la page |
 | `favicon.ico` | Icône de l'onglet (16, 32 et 48 px) |
 | `build.mjs` | Génère `dist/`, dont `config.js` à partir des variables |
-| `netlify.toml` | Configuration du build Netlify |
+| `netlify.toml` | Build Netlify et en-têtes de sécurité |
 | `.env.example` | Modèle du fichier `.env` |
 
 `.env` et `dist/` ne sont pas versionnés. Tout nouveau fichier du site doit être ajouté à la liste des fichiers copiés dans `build.mjs`.
@@ -101,3 +103,5 @@ Sans dépôt relié, générer `dist/` en local et déposer ce dossier sur Netli
 La configuration Firebase est absente du dépôt, mais reste visible dans le navigateur : c'est normal pour une application Web Firebase. La protection repose sur les **règles de la Realtime Database**.
 
 La connexion ne protège pas la base à elle seule : en mode test, toute personne qui connaît son adresse peut tout lire et tout modifier. Il faut donc publier les règles fournies avec l'application Android avant d'ouvrir la page à d'autres personnes.
+
+`netlify.toml` ajoute des en-têtes de sécurité : la page ne peut pas être affichée dans un autre site, et le navigateur limite les adresses d'où elle charge des scripts et celles qu'elle contacte. Pour utiliser un nouveau service externe, il faut l'ajouter à `Content-Security-Policy`.

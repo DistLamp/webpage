@@ -49,6 +49,12 @@ button:disabled { opacity: .5; cursor: default; }
 .primary { margin-top: 8px; background: var(--accent); color: var(--on-accent); font-weight: 600; }
 .link { padding: 8px; background: none; color: var(--accent); }
 
+#password-rules { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none;
+                  color: var(--text-secondary); font-size: .875rem; }
+#password-rules li::before { content: "○"; display: inline-block; width: 1.5em; }
+#password-rules .is-met { color: var(--accent); }
+#password-rules .is-met::before { content: "✓"; }
+
 .password-field { position: relative; }
 .password-field input { padding-right: 52px; }
 .reveal { position: absolute; top: 50%; right: 5px; display: flex; margin-top: -20px; color: var(--text-secondary); }

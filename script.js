@@ -1,13 +1,14 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
 import {
-  getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword,
-  sendPasswordResetEmail, signOut,
+  initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, onAuthStateChanged,
+  createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut,
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
 import { getDatabase, ref, get, set, update, onValue } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
 import { firebaseConfig } from "./config.js"; // généré par build.mjs
 
 const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
+// Sans getAuth, qui charge aussi la connexion par fenêtre Google, inutile ici
+const auth = initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence] });
 auth.languageCode = "fr"; // langue de l'e-mail de réinitialisation
 const db = getDatabase(app);
 
@@ -20,13 +21,15 @@ byId("year").textContent = new Date().getFullYear();
 const BAD_CREDENTIALS = "E-mail ou mot de passe incorrect.";
 const NO_NETWORK = "Pas de connexion réseau.";
 const UNKNOWN_CODE = "Code inconnu ou déjà utilisé.";
+const WEAK_PASSWORD = "Le mot de passe ne respecte pas toutes les règles.";
 const MESSAGES = {
   "auth/invalid-credential": BAD_CREDENTIALS,
   "auth/wrong-password": BAD_CREDENTIALS,
   "auth/user-not-found": BAD_CREDENTIALS,
   "auth/invalid-email": "Adresse e-mail invalide.",
   "auth/email-already-in-use": "Un compte existe déjà avec cet e-mail.",
-  "auth/weak-password": "Mot de passe trop faible : 6 caractères minimum.",
+  "auth/weak-password": WEAK_PASSWORD,
+  "auth/password-does-not-meet-requirements": WEAK_PASSWORD,
   "auth/user-disabled": "Ce compte est désactivé.",
   "auth/too-many-requests": "Trop de tentatives. Réessaie plus tard.",
   "auth/network-request-failed": NO_NETWORK,
@@ -126,8 +129,34 @@ onSubmit("login", async () => {
   await signInWithEmailAndPassword(auth, byId("login-email").value.trim(), password);
 });
 
+// Mêmes règles que dans la console Firebase, qui les impose de son côté.
+// Caractères spéciaux : la liste acceptée par Firebase (ni « - », ni « + », ni « = »).
+const PASSWORD_RULES = {
+  length: /^.{10,}$/s,
+  uppercase: /[A-Z]/,
+  lowercase: /[a-z]/,
+  digit: /[0-9]/,
+  special: /[\^$*.[\]{}()?"!@#%&/\\,><':;|_~]/,
+};
+
+/** Coche les règles respectées et renvoie `true` si elles le sont toutes. */
+function checkPassword() {
+  const password = byId("signup-password").value;
+  let isValid = true;
+  for (const [name, pattern] of Object.entries(PASSWORD_RULES)) {
+    const isMet = pattern.test(password);
+    document.querySelector(`[data-rule=${name}]`).classList.toggle("is-met", isMet);
+    isValid &&= isMet;
+  }
+  return isValid;
+}
+
+byId("signup-password").oninput = checkPassword;
+byId("signup").onreset = () => setTimeout(checkPassword); // une fois les champs vidés
+
 onSubmit("signup", async () => {
   const password = byId("signup-password").value;
+  if (!checkPassword()) throw userError(WEAK_PASSWORD);
   if (password !== byId("signup-confirm").value) throw userError("Les deux mots de passe sont différents.");
   await createUserWithEmailAndPassword(auth, byId("signup-email").value.trim(), password);
 });
