@@ -7,12 +7,12 @@ En ligne : https://distlampweb.netlify.app/
 ## Fonctionnement
 
 ```
-Page web ── écrit lampe = true / false ──> Firebase Realtime Database ──> App Android ──> Lampe
+Page web ── écrit lamp = true / false ──> Firebase Realtime Database ──> App Android ──> Lampe
 ```
 
 Il faut se connecter avec un e-mail et un mot de passe pour voir et commander la lampe. La session est conservée par le navigateur jusqu'à la déconnexion.
 
-La page affiche aussi en temps réel la valeur de `lampe` enregistrée dans Firebase. Pour l'instant, le téléphone ne réagit que si l'application est ouverte à l'écran.
+La page affiche aussi en temps réel la valeur de `lamp` enregistrée dans Firebase. Pour l'instant, le téléphone ne réagit que si l'application est ouverte à l'écran.
 
 ## Lancer en local
 
@@ -67,4 +67,4 @@ Sans dépôt relié, générer `dist/` en local et déposer ce dossier sur Netli
 
 La configuration Firebase est absente du dépôt, mais reste visible dans le navigateur : c'est normal pour une application Web Firebase. La protection repose sur les **règles de la Realtime Database**.
 
-Le formulaire de connexion ne protège pas la base à lui seul : en mode test, toute personne qui connaît son adresse peut commander la lampe. Quand la page et l'application Android gèrent toutes deux la connexion, il faut publier des règles qui réservent le nœud `lampe` à l'UID du compte.
+Le formulaire de connexion ne protège pas la base à lui seul : en mode test, toute personne qui connaît son adresse peut commander la lampe. Quand la page et l'application Android gèrent toutes deux la connexion, il faut publier des règles qui réservent le nœud `lamp` à l'UID du compte.

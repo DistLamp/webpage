@@ -5,7 +5,7 @@ import { firebaseConfig } from "./config.js"; // généré par build.mjs
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
-const lampe = ref(getDatabase(app), "lampe");
+const lampe = ref(getDatabase(app), "lamp");
 
 const $ = (id) => document.getElementById(id);
 const interrupteur = $("interrupteur");
