@@ -15,11 +15,12 @@
 [hidden] { display: none !important; }
 
 body { font-family: system-ui, sans-serif; display: flex; flex-direction: column;
-       align-items: center; justify-content: center; min-height: 100vh; margin: 0; gap: 16px;
+       align-items: center; min-height: 100vh; margin: 0; gap: 16px;
        background: var(--background); color: var(--text); }
 p { margin: 0; }
-h1 { margin: 0 0 16px; }
-h1 img { display: block; width: min(300px, calc(100vw - 32px)); height: auto; }
+/* Logo en haut à droite ; les marges auto centrent le reste dans la hauteur disponible */
+h1 { align-self: flex-end; margin: 16px 16px auto; }
+h1 img { display: block; width: min(480px, calc(100vw - 32px)); height: auto; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 
 #login, #controls { display: flex; flex-direction: column; gap: 12px; }
@@ -29,7 +30,7 @@ h1 img { display: block; width: min(300px, calc(100vw - 32px)); height: auto; }
                background: transparent; color: var(--text); }
 #controls { align-items: center; gap: 24px; }
 #loading { color: var(--text-secondary); }
-#error { min-height: 1.5em; padding: 0 16px; color: var(--error); text-align: center; }
+#error { min-height: 1.5em; margin-bottom: auto; padding: 0 16px; color: var(--error); text-align: center; }
 
 button { font: inherit; padding: 12px 24px; border: none; border-radius: 8px; cursor: pointer; }
 button:disabled { opacity: .5; cursor: default; }
