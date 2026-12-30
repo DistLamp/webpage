@@ -1,0 +1,7 @@
+[build]
+  command = "node build.mjs"
+  publish = "dist"
+
+[build.environment]
+  # La config Web Firebase est publique par nature : ce fichier la contient forcément.
+  SECRETS_SCAN_OMIT_PATHS = "dist/config.js"
