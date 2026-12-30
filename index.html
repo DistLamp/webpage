@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Télécommande lampe</title>
+  <style>
+    body { font-family: system-ui, sans-serif; display: flex; flex-direction: column;
+           align-items: center; justify-content: center; min-height: 100vh; margin: 0; gap: 16px; }
+    button { font-size: 1.4rem; padding: 16px 48px; border: none; border-radius: 12px; cursor: pointer; }
+    #on  { background: #ffd54f; }
+    #off { background: #424242; color: #fff; }
+  </style>
+</head>
+<body>
+  <h1>🔦 Télécommande</h1>
+  <p id="etat">Connexion…</p>
+  <button id="on">Allumer</button>
+  <button id="off">Éteindre</button>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
+
+    // ⚠️ À REMPLACER par la config de ton appli Web
+    // (Console Firebase > Paramètres du projet > Vos applications > Web)
+    const firebaseConfig = {
+      apiKey: "TA_CLE",
+      authDomain: "TON-PROJET.firebaseapp.com",
+      databaseURL: "https://TON-PROJET-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "TON-PROJET",
+      appId: "TON_APP_ID"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const lampe = ref(getDatabase(app), "lampe");
+
+    document.getElementById("on").onclick  = () => set(lampe, true);
+    document.getElementById("off").onclick = () => set(lampe, false);
+
+    // Affiche l'état actuel en temps réel
+    onValue(lampe, (snap) => {
+      document.getElementById("etat").textContent =
+        snap.val() ? "État : allumée" : "État : éteinte";
+    });
+  </script>
+</body>
+</html>
