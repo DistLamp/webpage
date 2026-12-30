@@ -38,7 +38,7 @@ Ouvrir `index.html` directement ne fonctionne pas : la page a besoin du fichier 
 |---|---|
 | `index.html` | Structure de la page |
 | `style.css` | Styles |
-| `app.js` | Connexion à Firebase et boutons |
+| `app.js` | Connexion à Firebase et interrupteur |
 | `build.mjs` | Génère `dist/`, dont `config.js` à partir des variables |
 | `netlify.toml` | Configuration du build Netlify |
 | `.env.example` | Modèle du fichier `.env` |
