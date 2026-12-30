@@ -130,13 +130,13 @@ onSubmit("login", async () => {
 });
 
 // Mêmes règles que dans la console Firebase, qui les impose de son côté.
-// Caractères spéciaux : la liste acceptée par Firebase (ni « - », ni « + », ni « = »).
+// Caractères spéciaux : la liste acceptée par Firebase (ni « + », ni « = », ni espace).
 const PASSWORD_RULES = {
   length: /^.{10,}$/s,
   uppercase: /[A-Z]/,
   lowercase: /[a-z]/,
   digit: /[0-9]/,
-  special: /[\^$*.[\]{}()?"!@#%&/\\,><':;|_~]/,
+  special: /[\^$*.[\]{}()?"!@#%&/\\,><':;|_~`-]/,
 };
 
 /** Coche les règles respectées et renvoie `true` si elles le sont toutes. */

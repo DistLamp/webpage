@@ -23,6 +23,10 @@ main { flex: 1; display: flex; flex-direction: column; align-items: center; just
 footer { padding: 16px; border-top: 1px solid var(--switch-off); color: var(--text-secondary);
          font-size: .875rem; line-height: 1.6; text-align: center; }
 footer a { color: var(--accent); font-weight: 600; }
+/* Place pour le badge Netlify, fixé en bas à droite */
+@media (max-width: 850px) {
+  footer { padding-bottom: 72px; }
+}
 header { padding: 16px; }
 h1 { margin: 0; }
 h1 img { display: block; width: min(480px, calc(100vw - 32px)); height: auto; }
