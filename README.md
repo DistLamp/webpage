@@ -1,18 +1,52 @@
 # Télécommande DistLamp
 
-Page web qui allume et éteint à distance la lampe torche d'un téléphone Android équipé de l'application DistLamp.
+Page web qui allume et éteint à distance la lampe torche de téléphones Android équipés de l'application DistLamp.
 
 En ligne : https://distlampweb.netlify.app/
 
 ## Fonctionnement
 
 ```
-Page web ── écrit lamp = true / false ──> Firebase Realtime Database ──> App Android ──> Lampe torche
+Page web ── écrit phones/{phoneId}/on ──> Firebase Realtime Database ──> App Android ──> Lampe torche
 ```
 
-Il faut se connecter avec un e-mail et un mot de passe pour voir et commander la lampe. Le navigateur conserve la session jusqu'à la déconnexion.
+- **Compte :** inscription par e-mail et mot de passe, connexion, mot de passe oublié. Le navigateur conserve la session jusqu'à la déconnexion.
+- **Ajout d'un téléphone :** saisir le code affiché dans l'application, avec un nom facultatif. Un code ne sert qu'une fois ; plusieurs comptes peuvent commander le même téléphone.
+- **Commande :** chaque téléphone a son interrupteur, désactivé quand le téléphone est hors ligne.
+- **Retrait :** depuis la page, ou depuis le téléphone, qui apparaît alors avec la mention « Accès retiré ».
 
-La page affiche aussi en temps réel la valeur de `lamp` enregistrée dans Firebase.
+## Temps réel
+
+La page garde une connexion **WebSocket** chiffrée ouverte avec Firebase. Le SDK Firebase s'en occupe, et peut se rabattre sur des requêtes HTTP si le WebSocket est bloqué.
+
+1. L'interrupteur écrit la valeur `on` du téléphone.
+2. Firebase vérifie les règles de la base.
+3. Firebase envoie aussitôt la valeur au téléphone, qui allume ou éteint sa lampe.
+
+La page et le téléphone ne se parlent jamais directement : ils n'ont pas besoin d'être sur le même réseau.
+
+**Présence :** Firebase passe `online` à `false` quand la connexion du téléphone se coupe. Après une perte brutale du réseau, le téléphone peut rester affiché en ligne un moment.
+
+## Données utilisées
+
+| Chemin | Contenu | Usage par la page |
+|---|---|---|
+| `codes/{code}` | `phoneId` du téléphone | Lecture, puis suppression à l'ajout |
+| `phones/{phoneId}/on` | Lampe allumée ou non | Lecture et écriture |
+| `phones/{phoneId}/online` | Téléphone connecté ou non | Lecture |
+| `phones/{phoneId}/members/{uid}` | Code utilisé pour l'ajout ; sa présence donne l'accès | Lecture et écriture |
+| `users/{uid}/phones/{phoneId}/name` | Nom donné au téléphone | Lecture et écriture |
+
+Un ajout est écrit à deux endroits :
+
+- `members` donne le droit de commander le téléphone ;
+- `users` sert à afficher la liste des téléphones du compte.
+
+« Retirer », sur la page, efface les deux. « Retirer tous les accès », dans l'application, n'efface que `members` : le téléphone reste alors dans la liste, avec la mention « Accès retiré ».
+
+L'ajout et le retrait se font chacun en une seule écriture groupée, car les règles de la base vérifient l'ensemble.
+
+Un exemple complet de l'arborescence se trouve dans le [README de l'application Android](https://github.com/DistLamp/AndroidApp).
 
 ## Lancer en local
 
@@ -34,14 +68,11 @@ Prérequis : Node.js et un projet Firebase avec une Realtime Database, Authentic
 
 Ouvrir `index.html` directement ne fonctionne pas : la page a besoin du fichier `config.js` généré et d'un serveur web.
 
-## Compte de connexion
+## Réglages Firebase
 
-La page ne permet pas de créer un compte. Dans la console Firebase, rubrique **Authentication** :
+Dans la console Firebase, rubrique **Authentication**, activer le mode de connexion **Adresse e-mail/Mot de passe**. Les autres réglages et les règles de la base sont décrits dans le README de l'application Android.
 
-1. Activer le mode de connexion **Adresse e-mail/Mot de passe**.
-2. Créer le compte dans l'onglet **Utilisateurs**.
-
-Ne jamais écrire l'e-mail, le mot de passe ou l'UID du compte dans ce dépôt.
+Ne jamais écrire d'e-mail, de mot de passe ou d'UID dans ce dépôt.
 
 ## Fichiers
 
@@ -49,7 +80,7 @@ Ne jamais écrire l'e-mail, le mot de passe ou l'UID du compte dans ce dépôt.
 |---|---|
 | `index.html` | Structure de la page |
 | `style.css` | Styles |
-| `script.js` | Connexion au compte, lecture et écriture dans Firebase |
+| `script.js` | Comptes, ajout et commande des téléphones dans Firebase |
 | `logo.svg` | Logo affiché en haut de la page |
 | `favicon.ico` | Icône de l'onglet (16, 32 et 48 px) |
 | `build.mjs` | Génère `dist/`, dont `config.js` à partir des variables |
@@ -69,4 +100,4 @@ Sans dépôt relié, générer `dist/` en local et déposer ce dossier sur Netli
 
 La configuration Firebase est absente du dépôt, mais reste visible dans le navigateur : c'est normal pour une application Web Firebase. La protection repose sur les **règles de la Realtime Database**.
 
-Le formulaire de connexion ne protège pas la base à lui seul : en mode test, toute personne qui connaît son adresse peut commander la lampe. Il faut publier des règles qui réservent le nœud `lamp` aux comptes autorisés ; elles sont décrites dans le README de l'application Android.
+La connexion ne protège pas la base à elle seule : en mode test, toute personne qui connaît son adresse peut tout lire et tout modifier. Il faut donc publier les règles fournies avec l'application Android avant d'ouvrir la page à d'autres personnes.

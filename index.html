@@ -17,21 +17,89 @@
     <p id="loading">Chargement…</p>
 
     <form id="login" hidden>
-      <label for="email">E-mail</label>
-      <input type="email" id="email" autocomplete="username" required>
-      <label for="password">Mot de passe</label>
-      <input type="password" id="password" autocomplete="current-password" required>
-      <button type="submit" id="sign-in">Se connecter</button>
+      <h2>Connexion</h2>
+      <label for="login-email">E-mail</label>
+      <input type="email" id="login-email" autocomplete="username" required>
+      <label for="login-password">Mot de passe</label>
+      <input type="password" id="login-password" autocomplete="current-password" required>
+      <button type="submit" class="primary">Se connecter</button>
+      <button type="button" class="link" data-view="reset">Mot de passe oublié ?</button>
+      <button type="button" class="link" data-view="signup">Créer un compte</button>
     </form>
 
-    <section id="controls" hidden>
-      <p id="status">Connexion…</p>
-      <input type="checkbox" role="switch" id="lamp-switch" aria-label="Lampe" disabled>
-      <button type="button" id="sign-out">Se déconnecter</button>
+    <form id="signup" hidden>
+      <h2>Créer un compte</h2>
+      <label for="signup-email">E-mail</label>
+      <input type="email" id="signup-email" autocomplete="username" required>
+      <label for="signup-password">Mot de passe (6 caractères minimum)</label>
+      <input type="password" id="signup-password" autocomplete="new-password" minlength="6" required>
+      <label for="signup-confirm">Confirmer le mot de passe</label>
+      <input type="password" id="signup-confirm" autocomplete="new-password" required>
+      <button type="submit" class="primary">Créer mon compte</button>
+      <button type="button" class="link" data-view="login">J'ai déjà un compte</button>
+    </form>
+
+    <form id="reset" hidden>
+      <h2>Mot de passe oublié</h2>
+      <label for="reset-email">E-mail</label>
+      <input type="email" id="reset-email" autocomplete="username" required>
+      <button type="submit" class="primary">Recevoir un lien</button>
+      <button type="button" class="link" data-view="login">Retour à la connexion</button>
+    </form>
+
+    <section id="dashboard" hidden>
+      <h2>Mes téléphones</h2>
+      <p id="phones-empty">Chargement…</p>
+      <ul id="phones"></ul>
+
+      <form id="add-phone">
+        <h2>Ajouter un téléphone</h2>
+        <label for="phone-code">Code affiché dans l'application</label>
+        <input type="text" id="phone-code" placeholder="K7QF-3MXP" maxlength="20"
+               autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+        <label for="phone-name">Nom (facultatif)</label>
+        <input type="text" id="phone-name" placeholder="Téléphone" maxlength="40" autocomplete="off">
+        <button type="submit" class="primary">Ajouter</button>
+      </form>
+
+      <button type="button" class="link" id="sign-out">Se déconnecter</button>
     </section>
 
+    <p id="notice" role="status"></p>
     <p id="error" role="alert"></p>
   </main>
+
+  <dialog id="remove-dialog" aria-labelledby="remove-title" aria-describedby="remove-text">
+    <form method="dialog">
+      <h2 id="remove-title">Retirer ce téléphone ?</h2>
+      <p id="remove-text">Tu ne pourras plus commander «&nbsp;<strong id="remove-name"></strong>&nbsp;». Pour l'ajouter de nouveau, il faudra le code affiché dans l'application.</p>
+      <div class="dialog-actions">
+        <button value="cancel" class="link" autofocus>Annuler</button>
+        <button value="confirm" class="danger">Retirer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <template id="reveal-template">
+    <button type="button" class="link reveal">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
+        <circle cx="12" cy="12" r="3"/>
+        <path class="reveal-slash" d="M4 4l16 16"/>
+      </svg>
+    </button>
+  </template>
+
+  <template id="phone-template">
+    <li class="phone">
+      <div class="phone-info">
+        <p class="phone-name"></p>
+        <p class="phone-status"></p>
+      </div>
+      <input type="checkbox" role="switch" class="lamp-switch" disabled>
+      <button type="button" class="link phone-remove">Retirer</button>
+    </li>
+  </template>
 
   <footer>
     <p>© <span id="year">20XX</span> DistLamp</p>

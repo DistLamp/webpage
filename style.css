@@ -28,26 +28,70 @@ h1 { margin: 0; }
 h1 img { display: block; width: min(480px, calc(100vw - 32px)); height: auto; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 
-#login, #controls { display: flex; flex-direction: column; gap: 12px; }
-#login { width: min(320px, calc(100vw - 32px)); }
-#login label { color: var(--text-secondary); }
-#login input { font: inherit; padding: 12px; border: 1px solid var(--outline); border-radius: 8px;
-               background: transparent; color: var(--text); }
-#controls { align-items: center; gap: 24px; }
-#loading { color: var(--text-secondary); }
-#error { min-height: 1.5em; padding: 0 16px; color: var(--error); text-align: center; }
+h2 { margin: 0 0 8px; font-size: 1.25rem; }
+main { padding: 16px; }
+main form, #dashboard { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+main form { max-width: 320px; }
+#dashboard { max-width: 480px; gap: 24px; }
+#dashboard form { max-width: none; }
+label { color: var(--text-secondary); }
+form input { font: inherit; width: 100%; padding: 12px; border: 1px solid var(--outline); border-radius: 8px;
+             background: transparent; color: var(--text); }
+#phone-code { text-transform: uppercase; letter-spacing: .1em; }
+#loading, #phones-empty { color: var(--text-secondary); }
+#notice, #error { max-width: 480px; text-align: center; }
+#notice:empty, #error:empty { min-height: 0; }
+#error { color: var(--error); }
 
-button { font: inherit; padding: 12px 24px; border: none; border-radius: 8px; cursor: pointer; }
+button { font: inherit; padding: 12px 24px; border: none; border-radius: 8px; cursor: pointer;
+         transition: background .2s, box-shadow .2s, transform .2s; }
 button:disabled { opacity: .5; cursor: default; }
-#sign-in { margin-top: 8px; background: var(--accent); color: var(--on-accent); font-weight: 600; }
-#sign-out { background: none; color: var(--accent); }
+.primary { margin-top: 8px; background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.link { padding: 8px; background: none; color: var(--accent); }
 
-#lamp-switch { appearance: none; position: relative; width: 112px; height: 60px; margin: 0;
-               border: 2px solid var(--outline); border-radius: 30px; background: var(--switch-off);
-               cursor: pointer; transition: background .2s, border-color .2s; }
-#lamp-switch::before { content: ""; position: absolute; top: 4px; left: 4px; width: 48px; height: 48px;
+.password-field { position: relative; }
+.password-field input { padding-right: 52px; }
+.reveal { position: absolute; top: 50%; right: 5px; display: flex; margin-top: -20px; color: var(--text-secondary); }
+.reveal-slash { opacity: 0; transition: opacity .2s; }
+.is-visible { color: var(--accent); }
+.is-visible .reveal-slash { opacity: 1; }
+
+#phones { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.phone { display: flex; align-items: center; gap: 12px; padding: 16px; border: 1px solid var(--switch-off); border-radius: 12px; }
+.phone-info { flex: 1; min-width: 0; }
+.phone-name { font-weight: 600; overflow-wrap: anywhere; }
+.phone-status { color: var(--text-secondary); font-size: .875rem; }
+
+.lamp-switch { appearance: none; flex: none; position: relative; width: 80px; height: 44px; margin: 0;
+               border: 2px solid var(--outline); border-radius: 22px; background: var(--switch-off);
+               cursor: pointer; transition: background .2s, border-color .2s, box-shadow .2s; }
+.lamp-switch::before { content: ""; position: absolute; top: 4px; left: 4px; width: 32px; height: 32px;
                        border-radius: 50%; background: var(--text); box-shadow: 0 1px 4px #0006;
                        transition: transform .2s, background .2s; }
-#lamp-switch:checked { background: var(--accent); border-color: var(--accent); }
-#lamp-switch:checked::before { transform: translateX(52px); background: var(--on-accent); }
-#lamp-switch:disabled { opacity: .5; cursor: default; }
+.lamp-switch:checked { background: var(--accent); border-color: var(--accent); }
+.lamp-switch:checked::before { transform: translateX(36px); background: var(--on-accent); }
+.lamp-switch:disabled { opacity: .5; cursor: default; }
+
+dialog { width: min(400px, calc(100vw - 32px)); padding: 0; border: 1px solid var(--switch-off); border-radius: 12px;
+         background: var(--background); color: var(--text); }
+dialog::backdrop { background: #000a; }
+dialog form { padding: 24px; line-height: 1.5; }
+dialog strong { overflow-wrap: anywhere; }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; }
+.dialog-actions button { padding: 12px 20px; }
+.danger { background: var(--error); color: var(--on-accent); font-weight: 600; }
+
+/* Survol : seulement avec une souris, sinon l'effet resterait collé après un appui sur mobile */
+@media (hover: hover) {
+  .primary:hover:enabled { background: #ffd67a; box-shadow: 0 4px 20px #ffc94d59; transform: translateY(-2px); }
+  .danger:hover:enabled { background: #ffc9c2; box-shadow: 0 4px 20px #ffb4ab4d; transform: translateY(-2px); }
+  .link:hover:enabled { background: #ffc94d1f; }
+  .lamp-switch:hover:enabled { border-color: var(--accent); box-shadow: 0 0 0 4px #ffc94d33; }
+}
+.primary:active:enabled, .danger:active:enabled { box-shadow: none; transform: scale(.98); }
+.link:active:enabled { background: #ffc94d38; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before { transition: none !important; }
+  button { transform: none !important; }
+}
