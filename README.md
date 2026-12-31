@@ -91,6 +91,8 @@ Ne jamais écrire d'e-mail, de mot de passe ou d'UID dans ce dépôt.
 | `logo.svg` | Logo affiché en haut de la page |
 | `install-qr.svg` | QR code de téléchargement de l'application |
 | `favicon.ico` | Icône de l'onglet (16, 32 et 48 px) |
+| `space-grotesk.woff2` | Police du logo, réduite aux caractères latins |
+| `space-grotesk-license.txt` | Licence de la police (SIL Open Font License), à garder avec elle |
 | `build.mjs` | Génère `dist/`, dont `config.js` à partir des variables |
 | `netlify.toml` | Build Netlify et en-têtes de sécurité |
 | `.env.example` | Modèle du fichier `.env` |
