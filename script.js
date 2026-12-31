@@ -85,6 +85,10 @@ for (const button of document.querySelectorAll("[data-view]")) {
   };
 }
 
+for (const section of document.querySelectorAll(".install")) {
+  section.append(byId("install-template").content.cloneNode(true));
+}
+
 // Ajoute à chaque mot de passe un bouton pour l'afficher ou le masquer
 const passwordToggles = [...document.querySelectorAll("input[type=password]")].map((input) => {
   const button = byId("reveal-template").content.firstElementChild.cloneNode(true);
@@ -410,6 +414,12 @@ function listenPhones(uid) {
   const empty = byId("phones-empty");
   const phones = new Map();
 
+  /** Encart d'installation complet sans téléphone, simple lien ensuite, rien tant que la liste est inconnue. */
+  const showInstall = (phoneCount) => {
+    byId("install-first").hidden = phoneCount !== 0;
+    byId("install-more").hidden = !phoneCount;
+  };
+
   const stopConnected = onValue(ref(db, ".info/connected"), (snap) => { isConnected = snap.val() === true; });
   const stopList = onValue(ref(db, `users/${uid}/phones`), (snap) => {
     const saved = snap.val() ?? {};
@@ -429,6 +439,7 @@ function listenPhones(uid) {
     if (items.some((item, i) => list.children[i] !== item)) list.replaceChildren(...items);
     empty.textContent = "Aucun téléphone pour l'instant. Ajoutez-en un avec le code affiché dans l'application.";
     empty.hidden = items.length > 0;
+    showInstall(items.length);
   }, (e) => {
     empty.textContent = "Impossible de charger vos téléphones.";
     empty.hidden = false;
@@ -446,6 +457,7 @@ function listenPhones(uid) {
       list.replaceChildren();
       empty.textContent = "Chargement…";
       empty.hidden = false;
+      showInstall(undefined);
     },
   };
 }

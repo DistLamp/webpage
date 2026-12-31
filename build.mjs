@@ -35,7 +35,7 @@ if (missing.length) {
 
 rmSync("dist", { recursive: true, force: true });
 mkdirSync("dist");
-const files = ["index.html", "style.css", "script.js", "logo.svg", "favicon.ico"];
+const files = ["index.html", "style.css", "script.js", "logo.svg", "install-qr.svg", "favicon.ico"];
 for (const f of files) cpSync(f, `dist/${f}`);
 writeFileSync("dist/config.js", `export const firebaseConfig = ${JSON.stringify(config, null, 2)};\n`);
 console.log("dist/ generated");

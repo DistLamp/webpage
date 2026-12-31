@@ -25,6 +25,9 @@
       <button type="submit" class="primary">Se connecter</button>
       <button type="button" class="link" data-view="reset">Mot de passe oublié ?</button>
       <button type="button" class="link" data-view="signup">Créer un compte</button>
+      <section class="install">
+        <h2>Première visite ?</h2>
+      </section>
     </form>
 
     <form id="signup" hidden>
@@ -59,6 +62,10 @@
       <p id="phones-empty">Chargement…</p>
       <ul id="phones"></ul>
 
+      <section class="install" id="install-first" hidden>
+        <h2>Installer l'application</h2>
+      </section>
+
       <form id="add-phone">
         <h2>Ajouter un téléphone</h2>
         <label for="phone-code">Code affiché dans l'application</label>
@@ -67,6 +74,7 @@
         <label for="phone-name">Nom (facultatif)</label>
         <input type="text" id="phone-name" placeholder="Téléphone" maxlength="40" autocomplete="off">
         <button type="submit" class="primary">Ajouter</button>
+        <p id="install-more" hidden>L'application n'est pas encore installée sur le téléphone ? <a href="https://github.com/DistLamp/AndroidApp/releases/download/v1.0/DistLamp-1.0.apk">Télécharger</a></p>
       </form>
 
       <button type="button" class="link" id="sign-out">Se déconnecter</button>
@@ -95,6 +103,17 @@
         <path class="reveal-slash" d="M4 4l16 16"/>
       </svg>
     </button>
+  </template>
+
+  <!-- À chaque version de l'application : changer les deux liens et install-qr.svg (voir le README) -->
+  <template id="install-template">
+    <p>Installez DistLamp sur le téléphone Android dont vous voulez commander la lampe.</p>
+    <a class="install-button" href="https://github.com/DistLamp/AndroidApp/releases/download/v1.0/DistLamp-1.0.apk">Télécharger l'application</a>
+    <div class="install-qr">
+      <img src="install-qr.svg" width="132" height="132" alt="QR code de téléchargement de l'application">
+      <p>Vous êtes sur un ordinateur ? Scannez ce code avec le téléphone à commander.</p>
+    </div>
+    <p class="install-note">Android 7.0 ou plus. Ouvrez le fichier téléchargé : Android vous demandera d'autoriser l'installation. <a href="https://github.com/DistLamp/AndroidApp/releases/latest" target="_blank" rel="noopener">Voir les instructions</a></p>
   </template>
 
   <template id="phone-template">

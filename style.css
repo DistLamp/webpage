@@ -66,6 +66,22 @@ button:disabled { opacity: .5; cursor: default; }
 .is-visible { color: var(--accent); }
 .is-visible .reveal-slash { opacity: 1; }
 
+.install { display: flex; flex-direction: column; gap: 12px; padding: 16px; line-height: 1.5;
+           border: 1px solid var(--switch-off); border-radius: 12px; }
+.install h2 { margin: 0; }
+#login .install { margin-top: 12px; }
+.install a, #install-more a { color: var(--accent); }
+.install .install-button { padding: 12px 24px; border-radius: 8px; background: var(--accent); color: var(--on-accent);
+                           font-weight: 600; text-align: center; text-decoration: none;
+                           transition: background .2s, box-shadow .2s, transform .2s; }
+.install-note, .install-qr, #install-more { color: var(--text-secondary); font-size: .875rem; }
+/* QR code : inutile sur le téléphone lui-même, où le bouton suffit */
+.install-qr { display: none; align-items: center; gap: 16px; }
+.install-qr img { flex: none; border-radius: 8px; }
+@media (hover: hover) and (pointer: fine) {
+  .install-qr { display: flex; }
+}
+
 #phones { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; }
 .phone { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 16px; border: 1px solid var(--switch-off); border-radius: 12px; }
 .phone-info { flex: 1; min-width: 0; }
@@ -95,15 +111,15 @@ dialog strong { overflow-wrap: anywhere; }
 
 /* Survol : seulement avec une souris, sinon l'effet resterait collé après un appui sur mobile */
 @media (hover: hover) {
-  .primary:hover:enabled { background: #ffd67a; box-shadow: 0 4px 20px #ffc94d59; transform: translateY(-2px); }
+  .primary:hover:enabled, .install .install-button:hover { background: #ffd67a; box-shadow: 0 4px 20px #ffc94d59; transform: translateY(-2px); }
   .danger:hover:enabled { background: #ffc9c2; box-shadow: 0 4px 20px #ffb4ab4d; transform: translateY(-2px); }
   .link:hover:enabled { background: #ffc94d1f; }
   .lamp-switch:hover:enabled { border-color: var(--accent); box-shadow: 0 0 0 4px #ffc94d33; }
 }
-.primary:active:enabled, .danger:active:enabled { box-shadow: none; transform: scale(.98); }
+.primary:active:enabled, .install .install-button:active, .danger:active:enabled { box-shadow: none; transform: scale(.98); }
 .link:active:enabled { background: #ffc94d38; }
 
 @media (prefers-reduced-motion: reduce) {
   *, ::before { transition: none !important; }
-  button { transform: none !important; }
+  button, .install-button { transform: none !important; }
 }

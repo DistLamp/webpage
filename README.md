@@ -11,6 +11,7 @@ Page web ── écrit phones/{phoneId}/on ──> Firebase Realtime Database �
 ```
 
 - **Compte :** inscription par e-mail et mot de passe, connexion, mot de passe oublié. Le navigateur conserve la session jusqu'à la déconnexion.
+- **Installation de l'application :** la page propose de télécharger l'APK, avec un QR code sur ordinateur. L'encart apparaît sous la connexion et tant que le compte n'a aucun téléphone ; ensuite, il ne reste qu'un lien.
 - **Ajout d'un téléphone :** saisir le code affiché dans l'application, avec un nom facultatif. Un code ne sert qu'une fois ; plusieurs comptes peuvent commander le même téléphone.
 - **Commande :** chaque téléphone a son interrupteur, désactivé quand le téléphone est hors ligne.
 - **Retrait :** depuis la page, ou depuis le téléphone, qui apparaît alors avec la mention « Accès retiré ».
@@ -88,12 +89,26 @@ Ne jamais écrire d'e-mail, de mot de passe ou d'UID dans ce dépôt.
 | `style.css` | Styles |
 | `script.js` | Comptes, ajout et commande des téléphones dans Firebase |
 | `logo.svg` | Logo affiché en haut de la page |
+| `install-qr.svg` | QR code de téléchargement de l'application |
 | `favicon.ico` | Icône de l'onglet (16, 32 et 48 px) |
 | `build.mjs` | Génère `dist/`, dont `config.js` à partir des variables |
 | `netlify.toml` | Build Netlify et en-têtes de sécurité |
 | `.env.example` | Modèle du fichier `.env` |
 
 `.env` et `dist/` ne sont pas versionnés. Tout nouveau fichier du site doit être ajouté à la liste des fichiers copiés dans `build.mjs`.
+
+## Nouvelle version de l'application
+
+Le téléchargement est direct : l'adresse de l'APK contient le numéro de version. À chaque version publiée, il faut donc :
+
+1. changer les deux liens vers l'APK dans `index.html` ;
+2. régénérer le QR code avec [segno](https://pypi.org/project/segno/), en remplaçant `ADRESSE_APK` :
+
+   ```sh
+   segno --error=m --border=4 --light=white --no-size --output=install-qr.svg "ADRESSE_APK"
+   ```
+
+Sans ce changement, la page continue de proposer l'ancienne version.
 
 ## Déploiement sur Netlify
 
