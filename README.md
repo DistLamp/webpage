@@ -24,7 +24,7 @@ La page garde une connexion **WebSocket** chiffrée ouverte avec Firebase. Le SD
 3. Firebase envoie aussitôt la valeur au téléphone, qui allume ou éteint sa lampe.
 4. Le téléphone confirme en écrivant l'état réel dans `applied`, que la page affiche.
 
-Sans confirmation au bout de 5 secondes, la page affiche « Le téléphone ne répond pas » et annule la commande, pour que la lampe ne s'allume pas plus tard par surprise. Si la page est fermée pendant ces 5 secondes, la commande n'est pas annulée.
+Sans confirmation au bout de 5 secondes, la page indique que la lampe n'a pas pu être allumée ou éteinte, et annule la commande, pour que la lampe ne s'allume pas plus tard par surprise. Le téléphone est alors injoignable, ou sa caméra est utilisée : Android lui réserve le flash. Si la page est fermée pendant ces 5 secondes, la commande n'est pas annulée.
 
 La page et le téléphone ne se parlent jamais directement : ils n'ont pas besoin d'être sur le même réseau.
 

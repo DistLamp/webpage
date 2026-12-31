@@ -230,6 +230,8 @@ function confirmRemoval(name) {
 
 const COMMAND_TIMEOUT = 5000; // délai laissé au téléphone pour confirmer, en millisecondes
 
+const OFFLINE_HINT = "Le téléphone est peut-être en veille. Réessayez dans quelques minutes ou ouvrez DistLamp dessus.";
+
 let isConnected = false; // connexion de la page elle-même à Firebase
 
 function createPhone(uid, phoneId) {
@@ -246,7 +248,7 @@ function createPhone(uid, phoneId) {
   let isOnline;
   let hasFailed = false;
   let command = null; // commande en attente de confirmation : { value, timer }
-  let hasNoReply = false;
+  let failedValue = null; // dernière commande sans confirmation : true (allumer), false (éteindre) ou null
   let stopState = null;
 
   function render() {
@@ -254,15 +256,24 @@ function createPhone(uid, phoneId) {
     lampSwitch.hidden = isMember === false;
     lampSwitch.checked = command ? command.value : isApplied === true;
     lampSwitch.disabled = !isReady || !isOnline || command !== null;
-    hint.hidden = !isReady || isOnline || command !== null;
-    status.classList.toggle("is-error", Boolean(isReady && isOnline && hasNoReply && !command));
+    hint.textContent = "";
+    status.classList.remove("is-error");
     if (isMember === false) status.textContent = "Accès retiré";
     else if (hasFailed) status.textContent = "État inconnu";
     else if (!isReady) status.textContent = "Connexion…";
     else if (command) status.textContent = command.value ? "Allumage…" : "Extinction…";
-    else if (!isOnline) status.textContent = "Hors ligne";
-    else if (hasNoReply) status.textContent = "Le téléphone ne répond pas";
-    else status.textContent = isApplied ? "Allumée" : "Éteinte";
+    else if (!isOnline) {
+      status.textContent = "Hors ligne";
+      hint.textContent = OFFLINE_HINT;
+    } else if (failedValue !== null) {
+      status.classList.add("is-error");
+      status.textContent = `La lampe n'a pas pu être ${failedValue ? "allumée" : "éteinte"}`;
+      // Android réserve le flash à la caméra : il ne peut alors pas être allumé
+      hint.textContent = failedValue
+        ? "Le téléphone est peut-être injoignable ou sa caméra est utilisée."
+        : "Le téléphone est peut-être injoignable.";
+    } else status.textContent = isApplied ? "Allumée" : "Éteinte";
+    hint.hidden = hint.textContent === "";
   }
 
   function endCommand() {
@@ -282,12 +293,12 @@ function createPhone(uid, phoneId) {
   }
 
   function sendCommand(value) {
-    hasNoReply = false;
+    failedValue = null;
     command = {
       value,
       timer: setTimeout(() => {
         cancelCommand();
-        if (isConnected) hasNoReply = true;
+        if (isConnected) failedValue = value;
         else showError(userError(NO_INTERNET));
         render();
       }, COMMAND_TIMEOUT),
@@ -305,7 +316,7 @@ function createPhone(uid, phoneId) {
     stopState?.();
     stopState = null;
     endCommand();
-    hasNoReply = false;
+    failedValue = null;
     isOn = undefined;
     isApplied = undefined;
     isOnline = undefined;
@@ -327,13 +338,13 @@ function createPhone(uid, phoneId) {
       }, onFailure),
       onValue(ref(db, `${phonePath}/applied`), (snap) => {
         isApplied = snap.val() === true;
-        hasNoReply = false;
+        failedValue = null;
         if (command && isApplied === command.value) endCommand();
         render();
       }, onFailure),
       onValue(ref(db, `${phonePath}/online`), (snap) => {
         isOnline = snap.val() === true;
-        hasNoReply = false;
+        failedValue = null;
         render();
       }, onFailure),
     ];
