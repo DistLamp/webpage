@@ -31,7 +31,7 @@ const MESSAGES = {
   "auth/weak-password": WEAK_PASSWORD,
   "auth/password-does-not-meet-requirements": WEAK_PASSWORD,
   "auth/user-disabled": "Ce compte est désactivé.",
-  "auth/too-many-requests": "Trop de tentatives. Réessaie plus tard.",
+  "auth/too-many-requests": "Trop de tentatives. Réessayez plus tard.",
   "auth/network-request-failed": NO_NETWORK,
   "auth/operation-not-allowed": "La connexion par e-mail n'est pas activée dans Firebase.",
 };
@@ -168,7 +168,7 @@ onSubmit("reset", async () => {
     // Même message que le compte existe ou non, pour ne pas révéler qui est inscrit
     if (e.code !== "auth/user-not-found") throw e;
   }
-  showNotice("Si un compte existe avec cet e-mail, un lien vient d'être envoyé. Pense à regarder dans les indésirables.");
+  showNotice("Si un compte existe avec cet e-mail, un lien vient d'être envoyé. Pensez à regarder dans les indésirables.");
 });
 
 byId("sign-out").onclick = () => signOut(auth).catch(showError);
@@ -226,6 +226,7 @@ function createPhone(uid, phoneId) {
   const item = byId("phone-template").content.firstElementChild.cloneNode(true);
   const lampSwitch = item.querySelector(".lamp-switch");
   const status = item.querySelector(".phone-status");
+  const hint = item.querySelector(".phone-hint");
   const phonePath = `phones/${phoneId}`;
 
   let name = "";
@@ -240,6 +241,7 @@ function createPhone(uid, phoneId) {
     lampSwitch.hidden = isMember === false;
     lampSwitch.checked = isOn === true;
     lampSwitch.disabled = !isReady || !isOnline;
+    hint.hidden = !isReady || isOnline;
     if (isMember === false) status.textContent = "Accès retiré";
     else if (hasFailed) status.textContent = "État inconnu";
     else if (!isReady) status.textContent = "Connexion…";
@@ -337,10 +339,10 @@ function listenPhones(uid) {
 
     const items = [...phones.values()].sort((a, b) => a.name.localeCompare(b.name, "fr")).map((phone) => phone.item);
     if (items.some((item, i) => list.children[i] !== item)) list.replaceChildren(...items);
-    empty.textContent = "Aucun téléphone pour l'instant. Ajoute-en un avec le code affiché dans l'application.";
+    empty.textContent = "Aucun téléphone pour l'instant. Ajoutez-en un avec le code affiché dans l'application.";
     empty.hidden = items.length > 0;
   }, (e) => {
-    empty.textContent = "Impossible de charger tes téléphones.";
+    empty.textContent = "Impossible de charger vos téléphones.";
     empty.hidden = false;
     showError(e);
   });

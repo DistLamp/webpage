@@ -67,10 +67,11 @@ button:disabled { opacity: .5; cursor: default; }
 .is-visible .reveal-slash { opacity: 1; }
 
 #phones { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; }
-.phone { display: flex; align-items: center; gap: 12px; padding: 16px; border: 1px solid var(--switch-off); border-radius: 12px; }
+.phone { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 16px; border: 1px solid var(--switch-off); border-radius: 12px; }
 .phone-info { flex: 1; min-width: 0; }
 .phone-name { font-weight: 600; overflow-wrap: anywhere; }
 .phone-status { color: var(--text-secondary); font-size: .875rem; }
+.phone-hint { flex-basis: 100%; color: var(--outline); font-size: .8125rem; line-height: 1.4; }
 
 .lamp-switch { appearance: none; flex: none; position: relative; width: 80px; height: 44px; margin: 0;
                border: 2px solid var(--outline); border-radius: 22px; background: var(--switch-off);

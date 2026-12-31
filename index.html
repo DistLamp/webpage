@@ -79,7 +79,7 @@
   <dialog id="remove-dialog" aria-labelledby="remove-title" aria-describedby="remove-text">
     <form method="dialog">
       <h2 id="remove-title">Retirer ce téléphone ?</h2>
-      <p id="remove-text">Tu ne pourras plus commander «&nbsp;<strong id="remove-name"></strong>&nbsp;». Pour l'ajouter de nouveau, il faudra le code affiché dans l'application.</p>
+      <p id="remove-text">Vous ne pourrez plus commander «&nbsp;<strong id="remove-name"></strong>&nbsp;». Pour l'ajouter de nouveau, il faudra le code affiché dans l'application.</p>
       <div class="dialog-actions">
         <button value="cancel" class="link" autofocus>Annuler</button>
         <button value="confirm" class="danger">Retirer</button>
@@ -105,6 +105,7 @@
       </div>
       <input type="checkbox" role="switch" class="lamp-switch" disabled>
       <button type="button" class="link phone-remove">Retirer</button>
+      <p class="phone-hint" hidden>Le téléphone est peut-être en veille. Réessayez dans quelques minutes ou ouvrez DistLamp dessus.</p>
     </li>
   </template>
 
