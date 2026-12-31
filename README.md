@@ -22,6 +22,9 @@ La page garde une connexion **WebSocket** chiffrée ouverte avec Firebase. Le SD
 1. L'interrupteur écrit la valeur `on` du téléphone.
 2. Firebase vérifie les règles de la base.
 3. Firebase envoie aussitôt la valeur au téléphone, qui allume ou éteint sa lampe.
+4. Le téléphone confirme en écrivant l'état réel dans `applied`, que la page affiche.
+
+Sans confirmation au bout de 5 secondes, la page affiche « Le téléphone ne répond pas » et annule la commande, pour que la lampe ne s'allume pas plus tard par surprise. Si la page est fermée pendant ces 5 secondes, la commande n'est pas annulée.
 
 La page et le téléphone ne se parlent jamais directement : ils n'ont pas besoin d'être sur le même réseau.
 
@@ -32,7 +35,8 @@ La page et le téléphone ne se parlent jamais directement : ils n'ont pas besoi
 | Chemin | Contenu | Usage par la page |
 |---|---|---|
 | `codes/{code}` | `phoneId` du téléphone | Lecture, puis suppression à l'ajout |
-| `phones/{phoneId}/on` | Lampe allumée ou non | Lecture et écriture |
+| `phones/{phoneId}/on` | État demandé pour la lampe | Lecture et écriture |
+| `phones/{phoneId}/applied` | État réel de la lampe, confirmé par le téléphone | Lecture |
 | `phones/{phoneId}/online` | Téléphone connecté ou non | Lecture |
 | `phones/{phoneId}/members/{uid}` | Code utilisé pour l'ajout ; sa présence donne l'accès | Lecture et écriture |
 | `users/{uid}/phones/{phoneId}/name` | Nom donné au téléphone | Lecture et écriture |

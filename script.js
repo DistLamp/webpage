@@ -3,7 +3,7 @@ import {
   initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, onAuthStateChanged,
   createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut,
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-import { getDatabase, ref, get, set, update, onValue } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
+import { getDatabase, ref, get, set, update, onValue, runTransaction } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
 import { firebaseConfig } from "./config.js"; // généré par build.mjs
 
 const app = initializeApp(firebaseConfig);
@@ -20,6 +20,7 @@ byId("year").textContent = new Date().getFullYear();
 
 const BAD_CREDENTIALS = "E-mail ou mot de passe incorrect.";
 const NO_NETWORK = "Pas de connexion réseau.";
+const NO_INTERNET = "Pas de connexion Internet.";
 const UNKNOWN_CODE = "Code inconnu ou déjà utilisé.";
 const WEAK_PASSWORD = "Le mot de passe ne respecte pas toutes les règles.";
 const MESSAGES = {
@@ -171,7 +172,12 @@ onSubmit("reset", async () => {
   showNotice("Si un compte existe avec cet e-mail, un lien vient d'être envoyé. Pensez à regarder dans les indésirables.");
 });
 
-byId("sign-out").onclick = () => signOut(auth).catch(showError);
+byId("sign-out").onclick = async () => {
+  // Annule les commandes en attente tant qu'on a le droit d'écrire, sans bloquer si le réseau est coupé
+  const maxWait = new Promise((resolve) => setTimeout(resolve, 1000));
+  await Promise.race([phoneList?.cancelCommands(), maxWait]);
+  signOut(auth).catch(showError);
+};
 
 // --- Ajout d'un téléphone
 
@@ -222,6 +228,10 @@ function confirmRemoval(name) {
 
 // --- Liste des téléphones
 
+const COMMAND_TIMEOUT = 5000; // délai laissé au téléphone pour confirmer, en millisecondes
+
+let isConnected = false; // connexion de la page elle-même à Firebase
+
 function createPhone(uid, phoneId) {
   const item = byId("phone-template").content.firstElementChild.cloneNode(true);
   const lampSwitch = item.querySelector(".lamp-switch");
@@ -230,29 +240,74 @@ function createPhone(uid, phoneId) {
   const phonePath = `phones/${phoneId}`;
 
   let name = "";
-  let isMember; // undefined tant que la base n'a pas répondu, comme isOn et isOnline
-  let isOn;
+  let isMember; // undefined tant que la base n'a pas répondu, comme les trois valeurs suivantes
+  let isOn; // état demandé
+  let isApplied; // état réel de la lampe, confirmé par le téléphone
   let isOnline;
   let hasFailed = false;
+  let command = null; // commande en attente de confirmation : { value, timer }
+  let hasNoReply = false;
   let stopState = null;
 
   function render() {
-    const isReady = isMember && !hasFailed && isOn !== undefined && isOnline !== undefined;
+    const isReady = isMember && !hasFailed && [isOn, isApplied, isOnline].every((value) => value !== undefined);
     lampSwitch.hidden = isMember === false;
-    lampSwitch.checked = isOn === true;
-    lampSwitch.disabled = !isReady || !isOnline;
-    hint.hidden = !isReady || isOnline;
+    lampSwitch.checked = command ? command.value : isApplied === true;
+    lampSwitch.disabled = !isReady || !isOnline || command !== null;
+    hint.hidden = !isReady || isOnline || command !== null;
+    status.classList.toggle("is-error", Boolean(isReady && isOnline && hasNoReply && !command));
     if (isMember === false) status.textContent = "Accès retiré";
     else if (hasFailed) status.textContent = "État inconnu";
     else if (!isReady) status.textContent = "Connexion…";
+    else if (command) status.textContent = command.value ? "Allumage…" : "Extinction…";
     else if (!isOnline) status.textContent = "Hors ligne";
-    else status.textContent = isOn ? "Allumée" : "Éteinte";
+    else if (hasNoReply) status.textContent = "Le téléphone ne répond pas";
+    else status.textContent = isApplied ? "Allumée" : "Éteinte";
+  }
+
+  function endCommand() {
+    clearTimeout(command?.timer);
+    command = null;
+  }
+
+  /** Abandonne la commande en attente, pour qu'elle ne s'exécute pas plus tard par surprise. */
+  function cancelCommand() {
+    if (!command) return undefined;
+    const { value } = command;
+    const actual = isApplied === true;
+    endCommand();
+    // Ne touche à rien si un autre compte a envoyé une commande entre-temps
+    return runTransaction(ref(db, `${phonePath}/on`), (current) => (current === value ? actual : undefined))
+      .catch((e) => console.error(e));
+  }
+
+  function sendCommand(value) {
+    hasNoReply = false;
+    command = {
+      value,
+      timer: setTimeout(() => {
+        cancelCommand();
+        if (isConnected) hasNoReply = true;
+        else showError(userError(NO_INTERNET));
+        render();
+      }, COMMAND_TIMEOUT),
+    };
+    const sent = command;
+    render();
+    set(ref(db, `${phonePath}/on`), value).catch((e) => {
+      if (command === sent) endCommand();
+      showError(e);
+      render();
+    });
   }
 
   function stopListeningState() {
     stopState?.();
     stopState = null;
+    endCommand();
+    hasNoReply = false;
     isOn = undefined;
+    isApplied = undefined;
     isOnline = undefined;
     hasFailed = false;
   }
@@ -264,8 +319,23 @@ function createPhone(uid, phoneId) {
       render();
     };
     const stops = [
-      onValue(ref(db, `${phonePath}/on`), (snap) => { isOn = snap.val() === true; render(); }, onFailure),
-      onValue(ref(db, `${phonePath}/online`), (snap) => { isOnline = snap.val() === true; render(); }, onFailure),
+      onValue(ref(db, `${phonePath}/on`), (snap) => {
+        isOn = snap.val() === true;
+        // Un autre compte a demandé l'inverse : sa commande remplace la nôtre
+        if (command && isOn !== command.value) endCommand();
+        render();
+      }, onFailure),
+      onValue(ref(db, `${phonePath}/applied`), (snap) => {
+        isApplied = snap.val() === true;
+        hasNoReply = false;
+        if (command && isApplied === command.value) endCommand();
+        render();
+      }, onFailure),
+      onValue(ref(db, `${phonePath}/online`), (snap) => {
+        isOnline = snap.val() === true;
+        hasNoReply = false;
+        render();
+      }, onFailure),
     ];
     stopState = () => stops.forEach((stop) => stop());
   }
@@ -284,12 +354,17 @@ function createPhone(uid, phoneId) {
 
   lampSwitch.onchange = () => {
     clearMessages();
-    set(ref(db, `${phonePath}/on`), lampSwitch.checked).catch(showError);
+    const value = lampSwitch.checked;
+    // Hors connexion, le SDK garderait la commande et l'enverrait plus tard
+    if (!isConnected) showError(userError(NO_INTERNET));
+    else if (value !== isApplied || value !== isOn) return sendCommand(value);
+    render();
   };
 
   item.querySelector(".phone-remove").onclick = async () => {
     if (!(await confirmRemoval(name))) return;
     clearMessages();
+    cancelCommand();
     try {
       await update(ref(db), {
         [`${phonePath}/members/${uid}`]: null,
@@ -310,6 +385,7 @@ function createPhone(uid, phoneId) {
       lampSwitch.setAttribute("aria-label", `Lampe de ${name}`);
       item.querySelector(".phone-remove").setAttribute("aria-label", `Retirer ${name}`);
     },
+    cancelCommand,
     stop() {
       stopMember();
       stopListeningState();
@@ -317,12 +393,13 @@ function createPhone(uid, phoneId) {
   };
 }
 
-/** Affiche les téléphones du compte en temps réel. Renvoie la fonction qui arrête tout. */
+/** Affiche les téléphones du compte en temps réel. */
 function listenPhones(uid) {
   const list = byId("phones");
   const empty = byId("phones-empty");
   const phones = new Map();
 
+  const stopConnected = onValue(ref(db, ".info/connected"), (snap) => { isConnected = snap.val() === true; });
   const stopList = onValue(ref(db, `users/${uid}/phones`), (snap) => {
     const saved = snap.val() ?? {};
 
@@ -347,25 +424,31 @@ function listenPhones(uid) {
     showError(e);
   });
 
-  return () => {
-    stopList();
-    for (const phone of phones.values()) phone.stop();
-    list.replaceChildren();
-    empty.textContent = "Chargement…";
-    empty.hidden = false;
+  return {
+    cancelCommands() {
+      return Promise.all([...phones.values()].map((phone) => phone.cancelCommand()));
+    },
+    stop() {
+      stopConnected();
+      stopList();
+      for (const phone of phones.values()) phone.stop();
+      list.replaceChildren();
+      empty.textContent = "Chargement…";
+      empty.hidden = false;
+    },
   };
 }
 
 // --- Session : on n'écoute la base que lorsqu'un utilisateur est connecté
 
-let stopListening = null;
+let phoneList = null;
 
 onAuthStateChanged(auth, (user) => {
-  stopListening?.();
-  stopListening = null;
+  phoneList?.stop();
+  phoneList = null;
   removeDialog.close();
   clearMessages();
   for (const form of document.forms) form.reset();
   showView(user ? "dashboard" : "login");
-  if (user) stopListening = listenPhones(user.uid);
+  if (user) phoneList = listenPhones(user.uid);
 });
