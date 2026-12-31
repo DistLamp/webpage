@@ -97,18 +97,21 @@ Ne jamais écrire d'e-mail, de mot de passe ou d'UID dans ce dépôt.
 
 `.env` et `dist/` ne sont pas versionnés. Tout nouveau fichier du site doit être ajouté à la liste des fichiers copiés dans `build.mjs`.
 
-## Nouvelle version de l'application
+## Téléchargement de l'application
 
-Le téléchargement est direct : l'adresse de l'APK contient le numéro de version. À chaque version publiée, il faut donc :
+Les liens et le QR code visent une adresse fixe, qui mène toujours à la dernière version publiée :
 
-1. changer les deux liens vers l'APK dans `index.html` ;
-2. régénérer le QR code avec [segno](https://pypi.org/project/segno/), en remplaçant `ADRESSE_APK` :
+```
+https://github.com/DistLamp/AndroidApp/releases/latest/download/DistLamp.apk
+```
 
-   ```sh
-   segno --error=m --border=4 --light=white --no-size --output=install-qr.svg "ADRESSE_APK"
-   ```
+Rien n'est à changer ici à chaque version, à condition que la Release contienne un fichier nommé exactement `DistLamp.apk` et ne soit pas marquée « pre-release ».
 
-Sans ce changement, la page continue de proposer l'ancienne version.
+Si l'adresse change un jour, modifier les deux liens dans `index.html` et régénérer le QR code avec [segno](https://pypi.org/project/segno/) :
+
+```sh
+segno --error=m --border=4 --light=white --no-size --output=install-qr.svg "ADRESSE_APK"
+```
 
 ## Déploiement sur Netlify
 

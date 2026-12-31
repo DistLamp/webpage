@@ -74,7 +74,7 @@
         <label for="phone-name">Nom (facultatif)</label>
         <input type="text" id="phone-name" placeholder="Téléphone" maxlength="40" autocomplete="off">
         <button type="submit" class="primary">Ajouter</button>
-        <p id="install-more" hidden>L'application n'est pas encore installée sur le téléphone ? <a href="https://github.com/DistLamp/AndroidApp/releases/download/v1.0/DistLamp-1.0.apk">Télécharger</a></p>
+        <p id="install-more" hidden>L'application n'est pas encore installée sur le téléphone ? <a href="https://github.com/DistLamp/AndroidApp/releases/latest/download/DistLamp.apk">Télécharger</a></p>
       </form>
 
       <button type="button" class="link" id="sign-out">Se déconnecter</button>
@@ -105,10 +105,10 @@
     </button>
   </template>
 
-  <!-- À chaque version de l'application : changer les deux liens et install-qr.svg (voir le README) -->
+  <!-- L'adresse de l'APK figure dans deux liens et dans install-qr.svg (voir le README) -->
   <template id="install-template">
     <p>Installez DistLamp sur le téléphone Android dont vous voulez commander la lampe.</p>
-    <a class="install-button" href="https://github.com/DistLamp/AndroidApp/releases/download/v1.0/DistLamp-1.0.apk">Télécharger l'application</a>
+    <a class="install-button" href="https://github.com/DistLamp/AndroidApp/releases/latest/download/DistLamp.apk">Télécharger l'application</a>
     <div class="install-qr">
       <img src="install-qr.svg" width="132" height="132" alt="QR code de téléchargement de l'application">
       <p>Vous êtes sur un ordinateur ? Scannez ce code avec le téléphone à commander.</p>
