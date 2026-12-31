@@ -70,6 +70,9 @@ const VIEWS = ["loading", "login", "signup", "reset", "dashboard"];
 
 function showView(name) {
   for (const view of VIEWS) byId(view).hidden = view !== name;
+  byId("install-login").hidden = name !== "login";
+  byId("sign-out").hidden = name !== "dashboard";
+  document.querySelector("main").classList.toggle("is-top", name === "dashboard");
 }
 
 for (const button of document.querySelectorAll("[data-view]")) {
@@ -185,6 +188,22 @@ byId("sign-out").onclick = async () => {
 
 // --- Ajout d'un téléphone
 
+const addToggle = byId("add-toggle");
+
+/** Déplie ou replie le formulaire. Sans téléphone ou sur grand écran, le CSS le laisse toujours visible. */
+function setAddOpen(isOpen) {
+  byId("add-phone").classList.toggle("is-collapsed", !isOpen);
+  addToggle.setAttribute("aria-expanded", isOpen);
+  addToggle.textContent = isOpen ? "Fermer" : "+ Ajouter un téléphone";
+}
+
+addToggle.onclick = () => {
+  const isOpen = addToggle.getAttribute("aria-expanded") !== "true";
+  setAddOpen(isOpen);
+  if (isOpen) byId("phone-code").focus();
+};
+setAddOpen(false);
+
 onSubmit("add-phone", async (form) => {
   const { uid } = auth.currentUser;
   const code = byId("phone-code").value.toUpperCase().replace(/[\s-]/g, "");
@@ -208,6 +227,7 @@ onSubmit("add-phone", async (form) => {
     throw isDenied(e) ? userError(UNKNOWN_CODE) : e;
   }
   form.reset();
+  setAddOpen(false);
   showNotice(`« ${name} » est ajouté.`);
 });
 
@@ -257,6 +277,9 @@ function createPhone(uid, phoneId) {
 
   function render() {
     const isReady = isMember && !hasFailed && [isOn, isApplied, isOnline].every((value) => value !== undefined);
+    item.classList.toggle("is-online", Boolean(isReady && isOnline));
+    item.classList.toggle("is-on", Boolean(isReady && isOnline && isApplied && !command));
+    item.classList.toggle("is-pending", command !== null);
     lampSwitch.hidden = isMember === false;
     lampSwitch.checked = command ? command.value : isApplied === true;
     lampSwitch.disabled = !isReady || !isOnline || command !== null;
@@ -414,10 +437,11 @@ function listenPhones(uid) {
   const empty = byId("phones-empty");
   const phones = new Map();
 
-  /** Encart d'installation complet sans téléphone, simple lien ensuite, rien tant que la liste est inconnue. */
-  const showInstall = (phoneCount) => {
+  /** Adapte la page au nombre de téléphones : encart d'installation complet sans téléphone, simple lien ensuite, rien tant que la liste est inconnue. */
+  const showPhoneCount = (phoneCount) => {
     byId("install-first").hidden = phoneCount !== 0;
     byId("install-more").hidden = !phoneCount;
+    byId("dashboard").classList.toggle("has-phones", phoneCount > 0);
   };
 
   const stopConnected = onValue(ref(db, ".info/connected"), (snap) => { isConnected = snap.val() === true; });
@@ -439,7 +463,7 @@ function listenPhones(uid) {
     if (items.some((item, i) => list.children[i] !== item)) list.replaceChildren(...items);
     empty.textContent = "Aucun téléphone pour l'instant. Ajoutez-en un avec le code affiché dans l'application.";
     empty.hidden = items.length > 0;
-    showInstall(items.length);
+    showPhoneCount(items.length);
   }, (e) => {
     empty.textContent = "Impossible de charger vos téléphones.";
     empty.hidden = false;
@@ -457,7 +481,8 @@ function listenPhones(uid) {
       list.replaceChildren();
       empty.textContent = "Chargement…";
       empty.hidden = false;
-      showInstall(undefined);
+      showPhoneCount(undefined);
+      setAddOpen(false);
     },
   };
 }

@@ -27,17 +27,30 @@ footer a { color: var(--accent); font-weight: 600; }
 @media (max-width: 850px) {
   footer { padding-bottom: 72px; }
 }
-header { padding: 16px; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px; }
 h1 { margin: 0; }
-h1 img { display: block; width: min(480px, calc(100vw - 32px)); height: auto; }
+h1 img { display: block; width: clamp(160px, 48vw, 300px); height: auto; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 
 h2 { margin: 0 0 8px; font-size: 1.25rem; }
 main { padding: 16px; }
-main form, #dashboard { display: flex; flex-direction: column; gap: 12px; width: 100%; }
-main form { max-width: 320px; }
-#dashboard { max-width: 480px; gap: 24px; }
-#dashboard form { max-width: none; }
+main form, #dashboard, .dashboard-column { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+.card { padding: 20px; border: 1px solid var(--switch-off); border-radius: 16px; }
+main > .card { max-width: 400px; }
+#dashboard { max-width: 480px; gap: 24px; margin-bottom: 8px; }
+.dashboard-column { gap: 16px; }
+#add-toggle { display: none; }
+main.is-top { justify-content: flex-start; }
+#sign-out { flex: none; font-size: .875rem; white-space: nowrap; }
+
+/* Avec des téléphones : formulaire replié sur petit écran, deux colonnes sur grand écran */
+@media (max-width: 899px) {
+  .has-phones #add-toggle { display: block; }
+  .has-phones .is-collapsed { display: none; }
+}
+@media (min-width: 900px) {
+  #dashboard.has-phones { display: grid; grid-template-columns: 1fr 340px; align-items: start; gap: 32px; max-width: 960px; }
+}
 label { color: var(--text-secondary); }
 form input { font: inherit; width: 100%; padding: 12px; border: 1px solid var(--outline); border-radius: 8px;
              background: transparent; color: var(--text); }
@@ -51,6 +64,8 @@ button { font: inherit; padding: 12px 24px; border: none; border-radius: 8px; cu
          transition: background .2s, box-shadow .2s, transform .2s; }
 button:disabled { opacity: .5; cursor: default; }
 .primary { margin-top: 8px; background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.secondary { padding: 11px 24px; border: 1px solid var(--accent); border-radius: 8px; background: none;
+             color: var(--accent); font-weight: 600; }
 .link { padding: 8px; background: none; color: var(--accent); }
 
 #password-rules { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none;
@@ -66,14 +81,10 @@ button:disabled { opacity: .5; cursor: default; }
 .is-visible { color: var(--accent); }
 .is-visible .reveal-slash { opacity: 1; }
 
-.install { display: flex; flex-direction: column; gap: 12px; padding: 16px; line-height: 1.5;
-           border: 1px solid var(--switch-off); border-radius: 12px; }
+.install { display: flex; flex-direction: column; gap: 12px; width: 100%; line-height: 1.5; }
 .install h2 { margin: 0; }
-#login .install { margin-top: 12px; }
 .install a, #install-more a { color: var(--accent); }
-.install .install-button { padding: 12px 24px; border-radius: 8px; background: var(--accent); color: var(--on-accent);
-                           font-weight: 600; text-align: center; text-decoration: none;
-                           transition: background .2s, box-shadow .2s, transform .2s; }
+.install-button { text-align: center; text-decoration: none; transition: background .2s; }
 .install-note, .install-qr, #install-more { color: var(--text-secondary); font-size: .875rem; }
 /* QR code : inutile sur le téléphone lui-même, où le bouton suffit */
 .install-qr { display: none; align-items: center; gap: 16px; }
@@ -83,10 +94,24 @@ button:disabled { opacity: .5; cursor: default; }
 }
 
 #phones { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; }
-.phone { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 16px; border: 1px solid var(--switch-off); border-radius: 12px; }
+.phone { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 16px;
+         transition: border-color .3s, box-shadow .3s; }
+.phone.is-on { border-color: var(--accent); box-shadow: 0 0 24px #ffc94d2e; }
+.phone-lamp { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+              background: #ffffff0f; color: var(--outline); transition: background .3s, color .3s, box-shadow .3s; }
+.phone-rays { opacity: 0; transition: opacity .3s; }
+.is-on .phone-lamp { background: #ffc94d2e; color: var(--accent); box-shadow: 0 0 16px #ffc94d59; }
+.is-on .phone-rays { opacity: 1; }
+.is-pending .phone-lamp { color: var(--accent); animation: pulse 1s ease-in-out infinite alternate; }
+@keyframes pulse { to { opacity: .4; } }
 .phone-info { flex: 1; min-width: 0; }
 .phone-name { font-weight: 600; overflow-wrap: anywhere; }
 .phone-status { color: var(--text-secondary); font-size: .875rem; }
+/* Pastille : pleine en ligne, vide hors ligne */
+.phone-status::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px;
+                        border: 1.5px solid var(--outline); border-radius: 50%; }
+.is-online .phone-status::before { border-color: var(--text); background: var(--text); }
+.phone-remove { display: flex; margin: 0 -8px 0 -4px; color: var(--outline); }
 .phone-status.is-error { color: var(--error); }
 .phone-hint { flex-basis: 100%; color: var(--outline); font-size: .8125rem; line-height: 1.4; }
 
@@ -111,15 +136,16 @@ dialog strong { overflow-wrap: anywhere; }
 
 /* Survol : seulement avec une souris, sinon l'effet resterait collé après un appui sur mobile */
 @media (hover: hover) {
-  .primary:hover:enabled, .install .install-button:hover { background: #ffd67a; box-shadow: 0 4px 20px #ffc94d59; transform: translateY(-2px); }
+  .primary:hover:enabled { background: #ffd67a; box-shadow: 0 4px 20px #ffc94d59; transform: translateY(-2px); }
   .danger:hover:enabled { background: #ffc9c2; box-shadow: 0 4px 20px #ffb4ab4d; transform: translateY(-2px); }
-  .link:hover:enabled { background: #ffc94d1f; }
+  .link:hover:enabled, .secondary:hover { background: #ffc94d1f; }
   .lamp-switch:hover:enabled { border-color: var(--accent); box-shadow: 0 0 0 4px #ffc94d33; }
 }
-.primary:active:enabled, .install .install-button:active, .danger:active:enabled { box-shadow: none; transform: scale(.98); }
-.link:active:enabled { background: #ffc94d38; }
+.primary:active:enabled, .danger:active:enabled { box-shadow: none; transform: scale(.98); }
+.link:active:enabled, .secondary:active { background: #ffc94d38; }
 
 @media (prefers-reduced-motion: reduce) {
   *, ::before { transition: none !important; }
-  button, .install-button { transform: none !important; }
+  button { transform: none !important; }
+  .phone-lamp { animation: none !important; }
 }
