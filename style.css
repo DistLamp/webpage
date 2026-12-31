@@ -21,6 +21,11 @@
 body { font-family: "Space Grotesk", system-ui, sans-serif; display: flex; flex-direction: column;
        min-height: 100vh; margin: 0;
        background: var(--background); color: var(--text); }
+/* Faisceau de lumière très discret, qui part du logo */
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+               background: conic-gradient(from 98deg at 40px 30px, transparent, #ffc94d1a 22deg, transparent 44deg);
+               -webkit-mask-image: radial-gradient(circle at 40px 30px, #000, transparent min(900px, 110vmax));
+               mask-image: radial-gradient(circle at 40px 30px, #000, transparent min(900px, 110vmax)); }
 p { margin: 0; }
 /* Occupe la hauteur restante : le footer reste en bas de l'écran */
 main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
@@ -139,6 +144,15 @@ dialog strong { overflow-wrap: anywhere; }
 .dialog-actions button { padding: 12px 20px; }
 .danger { background: var(--error); color: var(--on-accent); font-weight: 600; }
 
+/* Apparition des écrans, des nouveaux téléphones, des messages et de la modale */
+@keyframes appear { from { opacity: 0; transform: translateY(8px); } }
+@keyframes fade { from { opacity: 0; } }
+main > .card, #dashboard, .phone.is-new, dialog[open] { animation: appear .3s ease-out; }
+#notice:not(:empty), #error:not(:empty), dialog[open]::backdrop { animation: fade .3s ease-out; }
+@media (max-width: 899px) {
+  .has-phones #add-phone:not(.is-collapsed) { animation: appear .3s ease-out; }
+}
+
 /* Survol : seulement avec une souris, sinon l'effet resterait collé après un appui sur mobile */
 @media (hover: hover) {
   .primary:hover:enabled { background: #ffd67a; box-shadow: 0 4px 20px #ffc94d59; transform: translateY(-2px); }
@@ -150,7 +164,6 @@ dialog strong { overflow-wrap: anywhere; }
 .link:active:enabled, .secondary:active { background: #ffc94d38; }
 
 @media (prefers-reduced-motion: reduce) {
-  *, ::before { transition: none !important; }
+  *, ::before, ::backdrop { transition: none !important; animation: none !important; }
   button { transform: none !important; }
-  .phone-lamp { animation: none !important; }
 }

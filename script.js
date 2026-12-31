@@ -265,6 +265,10 @@ function createPhone(uid, phoneId) {
   const hint = item.querySelector(".phone-hint");
   const phonePath = `phones/${phoneId}`;
 
+  // Seul un nouveau téléphone apparaît en douceur : les autres sont replacés à chaque tri de la liste
+  item.classList.add("is-new");
+  item.onanimationend = () => item.classList.remove("is-new");
+
   let name = "";
   let isMember; // undefined tant que la base n'a pas répondu, comme les trois valeurs suivantes
   let isOn; // état demandé
