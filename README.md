@@ -11,7 +11,7 @@ Page web ── écrit phones/{phoneId}/on ──> Firebase Realtime Database �
 ```
 
 - **Compte :** inscription par e-mail et mot de passe, connexion, mot de passe oublié. Le navigateur conserve la session jusqu'à la déconnexion.
-- **Installation de l'application :** la page propose de télécharger l'APK, avec un QR code sur ordinateur. L'encart apparaît sous la connexion et tant que le compte n'a aucun téléphone ; ensuite, il ne reste qu'un lien.
+- **Installation de l'application :** la page propose de télécharger l'APK, avec un bouton sur téléphone et un QR code sur ordinateur. L'encart apparaît sous la connexion et tant que le compte n'a aucun téléphone ; ensuite, il ne reste qu'un lien.
 - **Ajout d'un téléphone :** saisir le code affiché dans l'application, avec un nom facultatif. Sur petit écran, le formulaire est replié derrière un bouton dès que le compte a un téléphone. Un code ne sert qu'une fois ; plusieurs comptes peuvent commander le même téléphone.
 - **Commande :** chaque téléphone a son interrupteur, désactivé quand le téléphone est hors ligne. Une icône s'éclaire quand la lampe est allumée.
 - **Retrait :** depuis la page, ou depuis le téléphone, qui apparaît alors avec la mention « Accès retiré ».
