@@ -120,7 +120,7 @@ button:disabled { opacity: .5; cursor: default; }
 .phone-status::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px;
                         border: 1.5px solid var(--outline); border-radius: 50%; }
 .is-online .phone-status::before { border-color: var(--text); background: var(--text); }
-.phone-remove { display: flex; margin: 0 -8px 0 -4px; color: var(--outline); }
+.phone-remove { display: flex; margin: 0 -8px 0 -4px; color: var(--error); }
 .phone-status.is-error { color: var(--error); }
 .phone-hint { flex-basis: 100%; color: var(--outline); font-size: .8125rem; line-height: 1.4; }
 
@@ -166,10 +166,12 @@ main > .card, #dashboard, .phone.is-new, dialog[open] { animation: appear .3s ea
   .primary:hover:enabled { background: #ffd67a; box-shadow: 0 4px 20px #ffc94d59; transform: translateY(-2px); }
   .danger:hover:enabled { background: #ffc9c2; box-shadow: 0 4px 20px #ffb4ab4d; transform: translateY(-2px); }
   .link:hover:enabled, .secondary:hover { background: #ffc94d1f; }
+  .phone-remove:hover:enabled { background: #ffb4ab26; }
   .lamp-switch:hover:enabled { border-color: var(--accent); box-shadow: 0 0 0 4px #ffc94d33; }
 }
 .primary:active:enabled, .danger:active:enabled { box-shadow: none; transform: scale(.98); }
 .link:active:enabled, .secondary:active { background: #ffc94d38; }
+.phone-remove:active:enabled { background: #ffb4ab40; }
 
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::backdrop { transition: none !important; animation: none !important; }
